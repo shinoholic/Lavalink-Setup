@@ -2,7 +2,7 @@
   <h1>Lavalink Setup</h1>
   <p>A ready-to-run Lavalink 4 server with configured sources and plugins.</p>
   <p>
-    <a href="https://github.com/itsfizys/Lavalink-Setup">Repository</a>
+    <a href="https://github.com/shinoholic/Lavalink-Setup">Repository</a>
     &nbsp;|&nbsp;
     <a href="https://github.com/lavalink-devs/Lavalink">Lavalink</a>
     &nbsp;|&nbsp;
