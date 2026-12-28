@@ -6,34 +6,35 @@
 # - Password: lavalink.server.password
 # - YouTube OAuth token: plugins.youtube.oauth.refreshToken
 # - Skip YouTube OAuth initialization: plugins.youtube.oauth.skipInitialization
+# - Spotify token endpoint: plugins.lavasrc.spotify.customTokenEndpoint
 #
 # The settings stay in their required Lavalink sections below.
 
 lavalink:
   plugins:
-    - dependency: dev.lavalink.youtube:youtube-plugin:f45bbb7aebfcbc1c553769e04af6cd43afa8b7c3
-      repository: https://maven.lavalink.dev/snapshots
-      snapshot: true
-    - dependency: "com.github.ItzRandom23:PulseLink:v1.7.4"
-      repository: https://jitpack.io
+    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"
+      repository: "https://maven.lavalink.dev/releases"
       snapshot: false
-    - dependency: com.github.topi314.lavasearch:lavasearch-plugin:1.0.0
-      repository: https://maven.lavalink.dev/releases
+    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"
+      repository: "https://maven.lavalink.dev/releases"
       snapshot: false
+
+  pluginsDir: "./plugins"
 
   server:
     # User setting: clients must use this password to connect.
-    password: aeroxdevs
-    bufferDurationMs: 400
+    password: "aeroxdevs"
+    bufferDurationMs: 225
     frameBufferDurationMs: 5000
     gc-warnings: true
+    nonAllocatingFrameBuffer: false
     opusEncodingQuality: 5
-    playerUpdateInterval: 5
-    resamplingQuality: HIGH
+    playerUpdateInterval: 3
+    resamplingQuality: LOW
     soundcloudSearchEnabled: true
-    trackStuckThresholdMs: 10000
+    trackStuckThresholdMs: 5000
     useSeekGhosting: true
-    youtubePlaylistLoadLimit: 6
+    youtubePlaylistLoadLimit: 3
     youtubeSearchEnabled: true
 
     filters:
@@ -58,24 +59,25 @@ lavalink:
       vimeo: true
       youtube: false
 
-    timeouts:
-      connectTimeoutMs: 60000
-      connectionRequestTimeoutMs: 60000
-      socketTimeoutMs: 60000
+    youtubeConfig:
+      email: "your account mail"
+      password: "your account password"
 
 logging:
   file:
     path: ./logs/
+    max-history: 5
+    max-size: 10MB
 
   level:
     dev.lavalink.youtube.http.YoutubeOauth2Handler: INFO
-    lavalink: INFO
+    lavalink: DEBUG
     root: INFO
 
   logback:
     rollingpolicy:
-      max-file-size: 1GB
-      max-history: 30
+      max-file-size: 10MB
+      max-history: 5
 
   request:
     enabled: true
@@ -91,60 +93,100 @@ metrics:
     endpoint: /metrics
 
 plugins:
-  lavasearch:
-    sources:
-      - spotify
-      - youtube
-
-  pulselink:
+  lavasrc:
     providers:
-      - "ytsearch:%ISRC%"
+      - "ytsearch:\"%ISRC%\""
+      - "ytmsearch:%QUERY%"
       - "ytsearch:%QUERY%"
+      - "jssearch:%QUERY%"
     sources:
       spotify: true
-      amazonmusic: false
       applemusic: true
-      deezer: false
+      jiosaavn: true
       yandexmusic: false
       vkmusic: false
-      tidal: true
+      tidal: false
       qobuz: false
       ytdlp: false
-      jiosaavn: true
-      audiomack: true
-      gaana: true
-      soundcloud: true
-      pandora: true
+      audiomack: false
       flowerytts: false
       youtube: false
 
+    lyrics-sources:
+      spotify: false
+      youtube: false
+      yandexmusic: false
+      vkmusic: false
+      lrcLib: false
+
     spotify:
       countryCode: "US"
-      playlistLoadLimit: 6
-      albumLoadLimit: 6
+      playlistLoadLimit: 3
+      albumLoadLimit: 2
       resolveArtistsInSearch: true
-      localFiles: false
+      localFiles: true
+      preferAnonymousToken: true
+      preferPartnerApi: true
+      preferV1SearchApi: false
+      customTokenEndpoint: "http://140.245.249.138:8082/api/token"
+
+    applemusic:
+      countryCode: "US"
+      mediaAPIToken: ""
+      playlistLoadLimit: 3
+      albumLoadLimit: 3
+
+    youtube:
+      countryCode: "US"
+      language: "en"
+
+    jiosaavn:
+      decryption:
+        secretKey: "38346591"
+        algorithm: "DES"
+        transformation: "DES/ECB/PKCS5Padding"
+
+    audiomack:
+      accessToken: "your access token"
+      accessSecret: "your access secret"
+      searchLimit: 20
 
   youtube:
-    allowDirectPlaylistIds: true
-    allowDirectVideoIds: true
-    allowSearch: true
-    clients:
-      - WEB
-      - TV
-      - ANDROID_VR
     enabled: true
+    allowSearch: true
+    allowDirectVideoIds: true
+    allowDirectPlaylistIds: true
+    clients:
+      - TVHTML5SIMPLY
+      - ANDROID_VR
+      - ANDROID_MUSIC
+      - IOS
+      - MWEB
+      - WEB
+      - MUSIC
+      - WEBEMBEDDED
+      - TV
+
+    clientOptions:
+      TVHTML5SIMPLY: { playback: true, playlistLoading: true, searching: true, videoLoading: true }
+      TV: { playback: true, playlistLoading: true, searching: true, videoLoading: true }
+      WEB: { playback: true, playlistLoading: true, searching: true, videoLoading: true }
+      MWEB: { playback: true, playlistLoading: true, searching: true, videoLoading: true }
+      WEBEMBEDDED: { playback: true, playlistLoading: false, searching: false, videoLoading: true }
+      MUSIC: { playback: false, playlistLoading: false, searching: true, videoLoading: false }
+      ANDROID_VR: { playback: true, playlistLoading: true, searching: true, videoLoading: true }
+      ANDROID_MUSIC: { playback: true, playlistLoading: false, searching: true, videoLoading: true }
+      IOS: { playback: true, playlistLoading: true, searching: true, videoLoading: true }
 
     oauth:
       enabled: true
-      # User setting: add the OAuth refresh token here when OAuth is used.
-      refreshToken:
+      # User setting: add your own OAuth refresh token here. Keep it private.
+      refreshToken: ""
       # User setting: set true to skip OAuth initialization at startup.
       skipInitialization: false
 
     remoteCipher:
-      url: https://cipher.kikkia.dev/
-      userAgent: lavalink-server
+      url: "https://cipher.kikkia.dev/"
 
 sentry:
   dsn: ""
@@ -154,6 +196,5 @@ server:
   address: 0.0.0.0
   http2:
     enabled: false
-  # User setting: change the port if another service uses port 80.
-  port: 80
-    
+  # User setting: change the port if another service uses port 6969.
+  port: 6969

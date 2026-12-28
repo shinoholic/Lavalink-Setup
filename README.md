@@ -7,6 +7,8 @@
     <a href="https://github.com/lavalink-devs/Lavalink">Lavalink</a>
     &nbsp;|&nbsp;
     <a href="https://github.com/lavalink-devs/youtube-source">YouTube Source</a>
+    &nbsp;|&nbsp;
+    <a href="https://github.com/topi314/LavaSrc">LavaSrc</a>
   </p>
 </div>
 
@@ -14,8 +16,8 @@
 
 <h2 id="overview">Overview</h2>
 
-This repository contains a Lavalink 4 server with YouTube, LavaSearch, and
-PulseLink plugins configured in
+This repository contains a Lavalink 4 server with the YouTube Source and
+LavaSrc plugins configured in
 [`application.yml`](application.yml).
 
 <table>
@@ -29,7 +31,7 @@ PulseLink plugins configured in
   </tr>
   <tr>
     <td><strong>Port</strong></td>
-    <td><code>80</code></td>
+    <td><code>6969</code></td>
   </tr>
   <tr>
     <td><strong>Configuration</strong></td>
@@ -61,7 +63,7 @@ The main values to configure are:
 
 ```yaml
 server:
-  port: 80
+  port: 6969
 
 lavalink:
   server:
@@ -75,7 +77,12 @@ plugins:
 ```
 
 Change the password before exposing the server publicly. Do not commit
-personal OAuth tokens or production credentials to the repository.
+personal OAuth tokens, API tokens, or production credentials to the repository.
+
+<h3>Your own copy</h3>
+
+If you put your own tokens in `application.yml`, do not commit that file.
+Keep your tokens private.
 
 <hr>
 
@@ -126,15 +133,27 @@ oauth:
 </blockquote>
 
 If no token is available yet, keep `refreshToken` empty and use
-`skipInitialization: false` while completing the OAuth flow. The related
-YouTube OAuth logger is already set to `INFO`.
+`skipInitialization: false` while completing the OAuth flow.
 
 <hr>
 
-<h2 id="sources">Configured sources</h2>
+<h2 id="sources">Sources</h2>
 
 These tables show which sources are enabled in `application.yml` and what is
-needed to enable the others.
+needed to use the others.
+
+<h3>Main sources</h3>
+
+| Source | Status | Notes |
+| --- | --- | --- |
+| Spotify | Works by default | No token needed. Handled by LavaSrc. |
+| Apple Music | Needs a token | Set `plugins.lavasrc.applemusic.mediaAPIToken`. |
+| Direct HTTP | Works | Enabled by `lavalink.server.sources.http`. |
+| YouTube | Needs a refresh token | Set `plugins.youtube.oauth.refreshToken`. |
+| Vimeo | Works | Enabled by `lavalink.server.sources.vimeo`. |
+| JioSaavn | Works | Handled by LavaSrc (`plugins.lavasrc.sources.jiosaavn`). |
+| SoundCloud | Broken | Does not work until the Lavalink developers fix it. |
+| Deezer | Needs a Deezer ARL | Not enabled in `application.yml`. |
 
 <h3>Built-in Lavalink sources</h3>
 
@@ -144,45 +163,31 @@ needed to enable the others.
 | HTTP | Enabled | Direct HTTP audio sources |
 | Local files | Disabled | `local: false` |
 | NicoNico | Enabled | Direct source |
-| SoundCloud | Enabled | Direct source |
+| SoundCloud | Enabled in config | Does not work until the Lavalink developers fix it |
 | Twitch | Enabled | Direct source |
 | Vimeo | Enabled | Direct source |
 | YouTube built-in source | Disabled | The YouTube plugin is used instead |
 
-<h3>PulseLink sources</h3>
+<h3>LavaSrc sources</h3>
 
 | Source | Status | Notes |
 | --- | --- | --- |
-| Spotify | Enabled | — |
-| Apple Music | Enabled | — |
-| Tidal | Enabled | — |
-| JioSaavn | Enabled | — |
-| Audiomack | Enabled | — |
-| Gaana | Enabled | — |
-| SoundCloud | Enabled | — |
-| Pandora | Enabled | — |
-| Amazon Music | Disabled | Upstream search returned errors during testing |
-| PulseLink YouTube search adapter | Disabled | The standalone YouTube plugin handles `ytsearch` |
-| Deezer | Disabled | Requires credentials |
-| Yandex Music | Disabled | Requires credentials |
-| VK Music | Disabled | Requires credentials |
-| Qobuz | Disabled | Requires credentials |
-| yt-dlp | Disabled | The executable is not installed |
-| Flowery TTS | Disabled | Requires a default voice setting |
+| Spotify | Enabled | Works by default, no token needed |
+| Apple Music | Enabled | Needs a media API token |
+| JioSaavn | Enabled | Works from LavaSrc |
+| Deezer | Not configured | Needs a Deezer ARL |
+| YouTube | Disabled | The standalone YouTube plugin handles `ytsearch` |
+| Yandex Music | Disabled | `yandexmusic: false` |
+| VK Music | Disabled | `vkmusic: false` |
+| Tidal | Disabled | `tidal: false` |
+| Qobuz | Disabled | `qobuz: false` |
+| yt-dlp | Disabled | `ytdlp: false` |
+| Audiomack | Disabled | `audiomack: false` |
+| Flowery TTS | Disabled | `flowerytts: false` |
 
-Spotify track mirroring uses the standalone YouTube Source plugin through the
-configured `ytsearch` providers. PulseLink's separate YouTube search and lyrics
-adapter is disabled.
-
-<h3>LavaSearch indexes</h3>
-
-| Index |
-| --- |
-| Spotify |
-| YouTube |
-
-LavaSearch provides search functionality; it is not itself a replacement for
-every source's playback implementation.
+Spotify and Apple Music links are mirrored to YouTube through the configured
+`ytsearch` providers. The standalone YouTube plugin handles YouTube search and
+playback.
 
 <hr>
 
@@ -192,9 +197,8 @@ These are the plugin declarations currently pinned in `application.yml`.
 
 | Plugin | Current version | Repository | Credit |
 | --- | --- | --- | --- |
-| YouTube Source | `f45bbb7aebfcbc1c553769e04af6cd43afa8b7c3` snapshot | [lavalink-devs/youtube-source](https://github.com/lavalink-devs/youtube-source) | Lavalink Devs and repository contributors |
-| PulseLink | `v1.7.4` | [ItzRandom23/PulseLink](https://github.com/ItzRandom23/PulseLink) | ItzRandom23 and contributors |
-| LavaSearch | `1.0.0` | [topi314/LavaSearch](https://github.com/topi314/LavaSearch) | topi314 and contributors |
+| YouTube Source | `1.18.2` | [lavalink-devs/youtube-source](https://github.com/lavalink-devs/youtube-source) | Lavalink Devs and repository contributors |
+| LavaSrc | `4.8.3` | [topi314/LavaSrc](https://github.com/topi314/LavaSrc) | topi314 and contributors |
 
 <p>
   <strong>Plugin repositories:</strong>
@@ -216,8 +220,7 @@ The YouTube plugin uses this remote cipher service:
 
 ```yaml
 remoteCipher:
-  url: https://cipher.kikkia.dev/
-  userAgent: lavalink-server
+  url: "https://cipher.kikkia.dev/"
 ```
 
 This endpoint is external to this repository. Check its availability and
@@ -253,10 +256,6 @@ because:
   <li>Start Lavalink and check the startup logs for plugin loading errors.</li>
   <li>Test searching and playback before using the update in production.</li>
 </ol>
-
-The YouTube plugin uses a pinned snapshot commit because YouTube source
-compatibility can change quickly. Leave it pinned unless a newer compatible
-version has been tested.
 
 <hr>
 
